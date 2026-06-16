@@ -9,11 +9,14 @@ WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential ca-certificates default-mysql-client default-libmysqlclient-dev git && \
+    apt-get install --no-install-recommends -y build-essential ca-certificates default-mysql-client default-libmysqlclient-dev git libyaml-dev && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
+
+# Add Linux platform to lockfile (original was locked to arm64-darwin)
+RUN bundle lock --add-platform x86_64-linux
 
 # Configure bundler and install gems with retry logic
 RUN bundle config set --local deployment 'false' && \
